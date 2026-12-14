@@ -45,6 +45,8 @@ final class ArrayComparatorTest extends TestCase
      */
     public static function assertEqualsSucceedsProvider(): array
     {
+        $values = [4, 1];
+
         return [
             [
                 ['a' => 1, 'b' => 2],
@@ -137,6 +139,36 @@ final class ArrayComparatorTest extends TestCase
                 true,
             ],
             [
+                [[1, 4], [2, 3]],
+                [[4, 1], [2, 3]],
+                0.0,
+                true,
+            ],
+            [
+                [[1], null, [200], 'a'],
+                ['a', ['200'], ['1'], null],
+                0.0,
+                true,
+            ],
+            [
+                [['a' => 1, 'b' => 2], ['a' => 2, 'b' => 1]],
+                [['b' => 2, 'a' => 1], ['b' => 1, 'a' => 2]],
+                0.0,
+                true,
+            ],
+            [
+                [[[1, 4], [5, 6]], [[2, 3], [7, 8]]],
+                [[[5, 6], [4, 1]], [[2, 3], [7, 8]]],
+                0.0,
+                true,
+            ],
+            [
+                [['a' => [1, 4]], ['a' => [2, 3]], ['a' => [1, 4]]],
+                [['a' => [2, 3]], ['a' => &$values], ['a' => &$values]],
+                0.0,
+                true,
+            ],
+            [
                 [STDIN, STDOUT],
                 [STDOUT, STDIN],
                 0.0,
@@ -177,6 +209,12 @@ final class ArrayComparatorTest extends TestCase
             [
                 ['a', 'b' => [1, 2]],
                 ['a', 'b' => [2, 1]],
+            ],
+            [
+                [[], [1 => 'a', 0 => 'b']],
+                [['a', 'b'], []],
+                0.0,
+                true,
             ],
             [
                 [2.3],
@@ -348,6 +386,16 @@ final class ArrayComparatorTest extends TestCase
         $this->assertTrue(
             $this->comparator->accepts([], []),
         );
+    }
+
+    public function testSortingTerminatesForSelfReferencingArrays(): void
+    {
+        $recursive         = [];
+        $recursive['self'] = &$recursive;
+
+        $this->expectException(ComparisonFailure::class);
+
+        $this->comparator->assertEquals([$recursive, []], [[], []], 0.0, true);
     }
 
     /**

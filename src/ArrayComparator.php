@@ -9,9 +9,12 @@
  */
 namespace SebastianBergmann\Comparator;
 
+use function array_column;
+use function array_filter;
 use function array_is_list;
 use function array_key_exists;
 use function assert;
+use function count;
 use function is_array;
 use function is_bool;
 use function is_float;
@@ -24,6 +27,7 @@ use function sprintf;
 use function str_replace;
 use function trim;
 use function usort;
+use ReflectionReference;
 use SebastianBergmann\Exporter\Exporter;
 
 /**
@@ -58,8 +62,8 @@ class ArrayComparator extends Comparator
             $isList = array_is_list($expected) && array_is_list($actual);
 
             if ($isList) {
-                usort($expected, $this->compare(...));
-                usort($actual, $this->compare(...));
+                $expected = $this->sortList($expected);
+                $actual   = $this->sortList($actual);
             } else {
                 ksort($expected);
                 ksort($actual);
@@ -186,6 +190,71 @@ class ArrayComparator extends Comparator
     private function indent(string $lines): string
     {
         return trim(str_replace("\n", "\n    ", $lines));
+    }
+
+    /**
+     * @param list<mixed> $list
+     *
+     * @return list<mixed>
+     */
+    private function sortList(array $list): array
+    {
+        // The sort only compares arrays with each other when the list contains at least two.
+        if (count(array_filter($list, is_array(...))) < 2) {
+            usort($list, $this->compare(...));
+
+            return $list;
+        }
+
+        // Sorting numeric keys can turn a map into a list. Only use sorted copies to compute the sort keys.
+        $items = [];
+
+        foreach ($list as $value) {
+            $items[] = [
+                'value'   => $value,
+                'sortKey' => is_array($value) ? serialize($this->canonicalizeArray($value)) : null,
+            ];
+        }
+
+        usort($items, fn (array $a, array $b): int => isset($a['sortKey'], $b['sortKey'])
+            ? $a['sortKey'] <=> $b['sortKey']
+            : $this->compare($a['value'], $b['value']));
+
+        return array_column($items, 'value');
+    }
+
+    /**
+     * @param array<mixed>        $array
+     * @param array<string, true> $seen
+     *
+     * @return array<mixed>
+     */
+    private function canonicalizeArray(array $array, array $seen = []): array
+    {
+        $result = [];
+
+        foreach ($array as $key => $value) {
+            if (is_array($value)) {
+                // A reference can point back to an ancestor of this array.
+                $id = ReflectionReference::fromArrayElement($array, $key)?->getId();
+
+                if ($id === null) {
+                    $value = $this->canonicalizeArray($value, $seen);
+                } elseif (!isset($seen[$id])) {
+                    $value = $this->canonicalizeArray($value, $seen + [$id => true]);
+                }
+            }
+
+            $result[$key] = $value;
+        }
+
+        if (array_is_list($array)) {
+            usort($result, $this->compare(...));
+        } else {
+            ksort($result);
+        }
+
+        return $result;
     }
 
     private function compare(mixed $a, mixed $b): int
