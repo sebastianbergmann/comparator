@@ -2,6 +2,12 @@
 
 All notable changes are documented in this file using the [Keep a CHANGELOG](http://keepachangelog.com/) principles.
 
+## [8.4.1] - 2026-MM-DD
+
+### Fixed
+
+* [#322](https://github.com/sebastianbergmann/comparator/pull/322): Canonicalized comparison of nested arrays fails when inner arrays differ only in order
+
 ## [8.4.0] - 2026-08-07
 
 ### Added
@@ -79,6 +85,12 @@ All notable changes are documented in this file using the [Keep a CHANGELOG](htt
 ### Removed
 
 * Removed support for PHP 8.3
+
+## [7.1.9] - 2026-MM-DD
+
+### Fixed
+
+* [#322](https://github.com/sebastianbergmann/comparator/pull/322): Canonicalized comparison of nested arrays fails when inner arrays differ only in order
 
 ## [7.1.8] - 2026-05-21
 
@@ -411,6 +423,7 @@ All notable changes are documented in this file using the [Keep a CHANGELOG](htt
 * Added `SebastianBergmann\Comparator\Factory::reset()` to unregister all non-default comparators
 * Added support for `phpunit/phpunit-mock-objects` version `^5.0`
 
+[8.4.1]: https://github.com/sebastianbergmann/comparator/compare/8.4.0...main
 [8.4.0]: https://github.com/sebastianbergmann/comparator/compare/8.3.0...8.4.0
 [8.3.0]: https://github.com/sebastianbergmann/comparator/compare/8.2.1...8.3.0
 [8.2.1]: https://github.com/sebastianbergmann/comparator/compare/8.2.0...8.2.1
@@ -421,6 +434,7 @@ All notable changes are documented in this file using the [Keep a CHANGELOG](htt
 [8.1.1]: https://github.com/sebastianbergmann/comparator/compare/8.1.0...8.1.1
 [8.1.0]: https://github.com/sebastianbergmann/comparator/compare/8.0.0...8.1.0
 [8.0.0]: https://github.com/sebastianbergmann/comparator/compare/7.1...8.0.0
+[7.1.9]: https://github.com/sebastianbergmann/comparator/compare/7.1.8...7.1
 [7.1.8]: https://github.com/sebastianbergmann/comparator/compare/7.1.7...7.1.8
 [7.1.7]: https://github.com/sebastianbergmann/comparator/compare/7.1.6...7.1.7
 [7.1.6]: https://github.com/sebastianbergmann/comparator/compare/7.1.5...7.1.6
