@@ -15,6 +15,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -45,6 +46,9 @@ final class ArrayComparatorTest extends TestCase
      */
     public static function assertEqualsSucceedsProvider(): array
     {
+        $values = [4, 1];
+        $object = new NonSerializableClass;
+
         return [
             [
                 ['a' => 1, 'b' => 2],
@@ -137,6 +141,60 @@ final class ArrayComparatorTest extends TestCase
                 true,
             ],
             [
+                [[1, 4], [2, 3]],
+                [[4, 1], [2, 3]],
+                0.0,
+                true,
+            ],
+            [
+                [[1], null, [200], 'a'],
+                ['a', ['200'], ['1'], null],
+                0.0,
+                true,
+            ],
+            [
+                [['a' => 1, 'b' => 2], ['a' => 2, 'b' => 1]],
+                [['b' => 2, 'a' => 1], ['b' => 1, 'a' => 2]],
+                0.0,
+                true,
+            ],
+            [
+                [[[1, 4], [5, 6]], [[2, 3], [7, 8]]],
+                [[[5, 6], [4, 1]], [[2, 3], [7, 8]]],
+                0.0,
+                true,
+            ],
+            [
+                [['a' => [1, 4]], ['a' => [2, 3]], ['a' => [1, 4]]],
+                [['a' => [2, 3]], ['a' => &$values], ['a' => &$values]],
+                0.0,
+                true,
+            ],
+            [
+                [[1.0], [2]],
+                [[1], [2.0]],
+                0.0,
+                true,
+            ],
+            [
+                [[$object, 1], [2]],
+                [[2], [1, $object]],
+                0.0,
+                true,
+            ],
+            [
+                [['id' => 1, 'tags' => ['x', 'y']], ['id' => 1, 'tags' => ['z', 'a']]],
+                [['tags' => ['a', 'z'], 'id' => 1], ['tags' => ['y', 'x'], 'id' => 1]],
+                0.0,
+                true,
+            ],
+            [
+                [['a' => 1], ['b' => 1], [5 => 1]],
+                [[5 => 1], ['b' => 1], ['a' => 1]],
+                0.0,
+                true,
+            ],
+            [
                 [STDIN, STDOUT],
                 [STDOUT, STDIN],
                 0.0,
@@ -177,6 +235,18 @@ final class ArrayComparatorTest extends TestCase
             [
                 ['a', 'b' => [1, 2]],
                 ['a', 'b' => [2, 1]],
+            ],
+            [
+                [[], [1 => 'a', 0 => 'b']],
+                [['a', 'b'], []],
+                0.0,
+                true,
+            ],
+            [
+                [[1, 2], [1, 2], [3]],
+                [[2, 1], [3], [3]],
+                0.0,
+                true,
             ],
             [
                 [2.3],
@@ -348,6 +418,34 @@ final class ArrayComparatorTest extends TestCase
         $this->assertTrue(
             $this->comparator->accepts([], []),
         );
+    }
+
+    public function testSortingTerminatesForSelfReferencingArrays(): void
+    {
+        $recursive         = [];
+        $recursive['self'] = &$recursive;
+
+        $this->expectException(ComparisonFailure::class);
+
+        $this->comparator->assertEquals([$recursive, []], [[], []], 0.0, true);
+    }
+
+    /**
+     * @param list<int> $values
+     */
+    #[TestWith([[4, 1]])]
+    public function testSortingDoesNotChangeReferencedArrays(array $values): void
+    {
+        $original = $values;
+
+        $this->comparator->assertEquals(
+            [[1, 4], [2, 3], [[1, 4], [8, 9]]],
+            [[2, 3], &$values, [[9, 8], &$values]],
+            0.0,
+            true,
+        );
+
+        $this->assertSame($original, $values);
     }
 
     /**
