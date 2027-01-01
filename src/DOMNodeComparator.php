@@ -42,7 +42,11 @@ final class DOMNodeComparator extends ObjectComparator
         $actualAsString   = $this->nodeToText($actual, $ignoreCase);
 
         if ($expectedAsString !== $actualAsString) {
-            $type = $expected instanceof DOMDocument ? 'documents' : 'nodes';
+            $type = 'nodes';
+
+            if ($expected instanceof DOMDocument) {
+                $type = 'documents';
+            }
 
             throw new ComparisonFailure(
                 $expected,
@@ -112,6 +116,10 @@ final class DOMNodeComparator extends ObjectComparator
 
         $text = $document->saveXML($target);
 
-        return $text !== false ? $text : '';
+        if ($text === false) {
+            return '';
+        }
+
+        return $text;
     }
 }
