@@ -30,6 +30,7 @@ use function uasort;
 use function usort;
 use ArrayIterator;
 use ReflectionReference;
+use SebastianBergmann\Exporter\Exporter;
 use SebastianBergmann\Exporter\ObjectNotSupportedException;
 
 /**
@@ -134,24 +135,24 @@ class ArrayComparator extends Comparator
                 if ($canonicalize && $isList) {
                     $expectedAsString .= sprintf(
                         "    %s\n",
-                        $e->getExpectedAsString() !== '' ? $this->indent($e->getExpectedAsString()) : $exporter->shortenedExport($e->getExpected()),
+                        $this->describe($e->getExpectedAsString(), $e->getExpected(), $exporter),
                     );
 
                     $actualAsString .= sprintf(
                         "    %s\n",
-                        $e->getActualAsString() !== '' ? $this->indent($e->getActualAsString()) : $exporter->shortenedExport($e->getActual()),
+                        $this->describe($e->getActualAsString(), $e->getActual(), $exporter),
                     );
                 } else {
                     $expectedAsString .= sprintf(
                         "    %s => %s\n",
                         $exporter->export($key),
-                        $e->getExpectedAsString() !== '' ? $this->indent($e->getExpectedAsString()) : $exporter->shortenedExport($e->getExpected()),
+                        $this->describe($e->getExpectedAsString(), $e->getExpected(), $exporter),
                     );
 
                     $actualAsString .= sprintf(
                         "    %s => %s\n",
                         $exporter->export($key),
-                        $e->getActualAsString() !== '' ? $this->indent($e->getActualAsString()) : $exporter->shortenedExport($e->getActual()),
+                        $this->describe($e->getActualAsString(), $e->getActual(), $exporter),
                     );
                 }
 
@@ -191,6 +192,15 @@ class ArrayComparator extends Comparator
         }
     }
 
+    private function describe(string $valueAsString, mixed $value, Exporter $exporter): string
+    {
+        if ($valueAsString !== '') {
+            return $this->indent($valueAsString);
+        }
+
+        return $exporter->shortenedExport($value);
+    }
+
     private function indent(string $lines): string
     {
         return trim(str_replace("\n", "\n    ", $lines));
@@ -212,7 +222,11 @@ class ArrayComparator extends Comparator
         $canonical = [];
 
         foreach ($list as $element) {
-            $canonical[] = is_array($element) ? $this->canonicalForm($element) : $element;
+            if (is_array($element)) {
+                $element = $this->canonicalForm($element);
+            }
+
+            $canonical[] = $element;
         }
 
         uasort($canonical, $this->compare(...));
