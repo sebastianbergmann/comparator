@@ -2,6 +2,12 @@
 
 All notable changes are documented in this file using the [Keep a CHANGELOG](http://keepachangelog.com/) principles.
 
+## [9.0.0] - 2027-02-05
+
+### Removed
+
+* This component is no longer supported on PHP 8.4
+
 ## [8.4.1] - 2026-12-14
 
 ### Fixed
@@ -423,6 +429,7 @@ All notable changes are documented in this file using the [Keep a CHANGELOG](htt
 * Added `SebastianBergmann\Comparator\Factory::reset()` to unregister all non-default comparators
 * Added support for `phpunit/phpunit-mock-objects` version `^5.0`
 
+[9.0.0]: https://github.com/sebastianbergmann/comparator/compare/8.4...main
 [8.4.1]: https://github.com/sebastianbergmann/comparator/compare/8.4.0...8.4.1
 [8.4.0]: https://github.com/sebastianbergmann/comparator/compare/8.3.0...8.4.0
 [8.3.0]: https://github.com/sebastianbergmann/comparator/compare/8.2.1...8.3.0
