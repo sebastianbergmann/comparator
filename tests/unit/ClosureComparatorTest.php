@@ -93,8 +93,8 @@ final class ClosureComparatorTest extends TestCase
                 ClosureFixture::staticCapturingMixed(new DateTimeImmutable('2024-01-01T00:00:00+00:00')),
             ],
             'same declaration, bound $this objects compare equal recursively' => [
-                new ClosureFixture(1)->nonStaticReturningOne(),
-                new ClosureFixture(1)->nonStaticReturningOne(),
+                (new ClosureFixture(1))->nonStaticReturningOne(),
+                (new ClosureFixture(1))->nonStaticReturningOne(),
             ],
         ];
     }
@@ -135,8 +135,8 @@ final class ClosureComparatorTest extends TestCase
                 $rescopedNoCapture,
             ],
             'same declaration, bound $this objects compare not equal' => [
-                new ClosureFixture(1)->nonStaticReturningOne(),
-                new ClosureFixture(2)->nonStaticReturningOne(),
+                (new ClosureFixture(1))->nonStaticReturningOne(),
+                (new ClosureFixture(2))->nonStaticReturningOne(),
             ],
         ];
     }
