@@ -30,7 +30,7 @@
     "require": {
         "php": ">=8.4",
         "sebastian/diff": "^9.0.2",
-        "sebastian/exporter": "^8.2.1",
+        "sebastian/exporter": "^8.3.0",
         "ext-dom": "*",
         "ext-mbstring": "*"
     },
