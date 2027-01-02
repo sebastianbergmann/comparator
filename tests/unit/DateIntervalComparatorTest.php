@@ -63,7 +63,7 @@ final class DateIntervalComparatorTest extends TestCase
             [new DateInterval('PT1S'), $withMicroseconds, 0.5],
             // intervals computed from diff()
             [
-                (new DateTimeImmutable('2026-05-20 12:00:00', new DateTimeZone('UTC')))
+                new DateTimeImmutable('2026-05-20 12:00:00', new DateTimeZone('UTC'))
                     ->diff(new DateTimeImmutable('2026-05-20 12:00:10', new DateTimeZone('UTC'))),
                 new DateInterval('PT10S'),
             ],
